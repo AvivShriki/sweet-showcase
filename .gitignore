@@ -1,0 +1,9 @@
+# Camera originals: 45 MB of HEIC and one unused clip. The web assets in
+# assets/img are generated from them and are what the site actually serves.
+*.HEIC
+*.heic
+*.MOV
+*.mov
+
+.claude/
+.DS_Store
