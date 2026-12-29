@@ -23,29 +23,10 @@ export const product = {
 
   ageNotice: 'Adults 18+ only',
 
-  /**
-   * Hero configuration, consumed by the cinematic component.
-   *
-   * `silhouette` is the device outline traced from the alpha channel of
-   * `texture`, normalised to two units tall and centred on x. The component
-   * extrudes it into the body and maps the photograph onto the front face,
-   * so outline and photograph must always come from the same source image.
-   */
-  cinematic: {
-    texture: 'assets/img/midnight-front.webp',
-    backTexture: 'assets/img/denim-front.webp',
-    depth: 0.40,
-    bodyColor: 0x0b0b0d,
-    silhouette: [
-      [0.0317, 2.0], [0.1901, 1.9928], [0.2045, 1.8056], [0.2261, 1.7322],
-      [0.36, 1.7207], [0.4176, 1.7034], [0.4867, 1.6429], [0.5342, 1.5565],
-      [0.5486, 1.4125], [0.514, 0.9777], [0.4968, 0.2736], [0.4608, 0.1497],
-      [0.3916, 0.0576], [0.3585, 0.0403], [-0.2649, 0.0], [-0.3528, 0.0058],
-      [-0.3902, 0.0274], [-0.442, 0.1022], [-0.4665, 0.2261], [-0.5313, 1.3679],
-      [-0.5443, 1.3967], [-0.5486, 1.4903], [-0.504, 1.6184], [-0.4435, 1.6803],
-      [-0.3816, 1.7106], [-0.2189, 1.7279], [-0.1958, 1.8301], [-0.1901, 1.9856],
-      [0.0187, 2.0]
-    ]
+  /** The hero film and the still shown before it loads. */
+  hero: {
+    video: 'assets/video/hero.mp4',
+    poster: 'assets/img/hero-poster.webp'
   },
 
   /**

@@ -5,9 +5,10 @@
 *.MOV
 *.mov
 
-# the generated render as delivered, badges and all; assets/img/scene*.webp
-# are the cleaned, resized versions the page actually loads
+# the generated render and film as delivered, badges and all; the versions
+# the page loads live in assets/img and assets/video
 /render-source.jpg
+/hero-source.mp4
 
 .claude/
 .DS_Store

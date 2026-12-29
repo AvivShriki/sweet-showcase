@@ -1,13 +1,13 @@
 /**
- * Page wiring: fills the markup from the product data, mounts the cinematic
- * stage on the hero, and reveals sections as they arrive.
+ * Page wiring: fills the markup from the product data, drives the hero film
+ * and the sticky scenes, and reveals sections as they arrive.
  */
 
 import { product } from './product.js';
-import { mountCinematic } from './cinematic.js';
 
 const hero = document.getElementById('hero');
-const canvas = document.getElementById('stage');
+const stage = document.getElementById('stage');
+const video = document.getElementById('hero-video');
 
 /* ---------- text from data ---------- */
 function fillCopy() {
@@ -73,22 +73,50 @@ function watchReveals() {
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 }
 
-/* ---------- hero progress ---------- */
-function heroProgress() {
-  const span = hero.offsetHeight - window.innerHeight;
-  if (span <= 0) return 0;
-  const p = -hero.getBoundingClientRect().top / span;
-  return Math.min(1, Math.max(0, p));
-}
-
-function watchStageVisibility() {
+/* ---------- the hero film ---------- */
+function watchHero() {
   const masthead = document.querySelector('.masthead');
+
+  function progress() {
+    const span = hero.offsetHeight - window.innerHeight;
+    if (span <= 0) return 0;
+    const p = -hero.getBoundingClientRect().top / span;
+    return Math.min(1, Math.max(0, p));
+  }
+
+  function update() {
+    stage.style.setProperty('--hero-p', progress().toFixed(4));
+  }
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+
+  // Below the hero the film is both invisible and expensive, so it stops.
   const io = new IntersectionObserver(([entry]) => {
     const past = !entry.isIntersecting;
-    canvas.classList.toggle('is-passed', past);
+    stage.classList.toggle('is-passed', past);
     masthead.classList.toggle('is-docked', past);
+    if (!video) return;
+    if (past) video.pause();
+    else video.play().catch(() => {});
   }, { threshold: 0 });
   io.observe(hero);
+}
+
+function startHero() {
+  if (!video) { stage.classList.add('is-ready'); return; }
+  // Autoplay is only allowed muted, and some browsers ignore the attribute
+  // unless the property is set before play() is called.
+  video.muted = true;
+  const reveal = () => stage.classList.add('is-ready');
+  video.addEventListener('loadeddata', reveal, { once: true });
+  if (video.readyState >= 2) reveal();
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.removeAttribute('loop');
+    return;                       // the poster frame is enough
+  }
+  video.play().catch(reveal);     // blocked autoplay still shows the poster
 }
 
 /* ---------- go ---------- */
@@ -102,13 +130,5 @@ if (product.colors.length) {
 }
 watchScenes();
 watchReveals();
-watchStageVisibility();
-
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-mountCinematic(canvas, {
-  ...product.cinematic,
-  debug: new URLSearchParams(location.search).has('debug'),
-  getProgress: reduced ? () => 0.12 : heroProgress,
-  isVisible: () => !canvas.classList.contains('is-passed')
-});
+watchHero();
+startHero();

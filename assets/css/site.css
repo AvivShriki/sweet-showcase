@@ -63,11 +63,37 @@ ul { list-style: none; padding: 0; }
   transition: opacity 1.4s var(--ease);
 }
 #stage.is-ready { opacity: 1; }
-/* Past the hero the canvas has nothing to say, and keeping it lit costs
-   frames on every section below it. */
+/* Past the hero there is nothing to look at here, and a video that keeps
+   decoding behind the sections below costs battery for no one. */
 #stage.is-passed { opacity: 0; }
 
-.no-webgl #stage { display: none; }
+/* Taller than the stage and pinned to its top, so the last tenth of the
+   frame — where the generator burned its wordmark — falls below the cut.
+   On tall screens object-fit crops the sides and both badges leave the
+   frame on their own; this is what covers the wide ones. */
+#stage video {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 113%;
+  object-fit: cover; display: block;
+  transform-origin: top center;
+  /* a very slow drift, so a five second loop does not read as a loop */
+  transform: scale(calc(1.02 + var(--hero-p, 0) * 0.07));
+  transition: transform .2s linear;
+}
+
+.scrim { position: absolute; left: 0; right: 0; pointer-events: none; }
+/* Opaque enough at the very edges to bury the badges, and gradual enough
+   to read as cinematic falloff rather than as two bars. */
+.scrim-top {
+  top: 0; height: 24vh;
+  background: linear-gradient(to bottom,
+    rgba(5, 6, 10, 1) 0%, rgba(5, 6, 10, .97) 38%, rgba(5, 6, 10, .6) 62%, rgba(5, 6, 10, 0) 100%);
+}
+.scrim-bottom {
+  bottom: 0; height: 46vh;
+  background: linear-gradient(to top,
+    rgba(5, 6, 10, 1) 0%, rgba(5, 6, 10, .92) 22%, rgba(5, 6, 10, .6) 48%, rgba(5, 6, 10, 0) 100%);
+}
 
 /* ---------- masthead ---------- */
 .masthead {

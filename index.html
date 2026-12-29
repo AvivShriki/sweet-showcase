@@ -22,7 +22,17 @@
 
 <a class="skip-link" href="#identity">Skip to product details</a>
 
-<canvas id="stage" aria-hidden="true"></canvas>
+<div id="stage" aria-hidden="true">
+  <video id="hero-video" poster="assets/img/hero-poster.webp"
+         muted loop playsinline preload="metadata"
+         disablepictureinpicture disableremoteplayback>
+    <source src="assets/video/hero.mp4" type="video/mp4">
+  </video>
+  <!-- These two also hide the generator's badges, which are burned into the
+       top-left and bottom-right of the footage. -->
+  <span class="scrim scrim-top"></span>
+  <span class="scrim scrim-bottom"></span>
+</div>
 
 <header class="masthead">
   <span class="wordmark" id="wordmark">SWEET</span>
