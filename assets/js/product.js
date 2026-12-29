@@ -58,16 +58,16 @@ export const product = {
       id: 'display',
       name: 'Display side',
       note: 'Gloss black, lit panel',
-      image: 'assets/img/midnight-front@card.webp',
-      full: 'assets/img/midnight-front.webp',
+      image: 'assets/img/side-display@card.webp',
+      full: 'assets/img/side-display.webp',
       swatch: '#101114'
     },
     {
       id: 'woven',
       name: 'Woven side',
       note: 'Blue fabric panel',
-      image: 'assets/img/denim-front@card.webp',
-      full: 'assets/img/denim-front.webp',
+      image: 'assets/img/side-woven@card.webp',
+      full: 'assets/img/side-woven.webp',
       swatch: '#7FA6BC'
     }
   ],
@@ -77,11 +77,5 @@ export const product = {
    * itself from this array and stays hidden while it is empty, so adding
    * colours is a data change and nothing else.
    */
-  colors: [],
-
-  /** Secondary angles, used by the identity section. */
-  gallery: [
-    { image: 'assets/img/denim-angle@card.webp', alt: 'The woven side seen from an angle' },
-    { image: 'assets/img/midnight-angle@card.webp', alt: 'The display side seen from an angle' }
-  ]
+  colors: []
 };

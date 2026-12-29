@@ -5,5 +5,9 @@
 *.MOV
 *.mov
 
+# the generated render as delivered, badges and all; assets/img/scene*.webp
+# are the cleaned, resized versions the page actually loads
+/render-source.jpg
+
 .claude/
 .DS_Store

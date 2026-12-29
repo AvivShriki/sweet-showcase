@@ -44,16 +44,23 @@ function buildGrid(gridId, countId, items, one, many) {
   `).join('');
 }
 
-function buildGallery() {
-  const list = document.getElementById('gallery');
-  list.innerHTML = product.gallery.map(g => `
-    <li>
-      <span class="fit">
-        <img src="${g.image}" alt="${g.alt}" width="420" height="760"
-             loading="lazy" decoding="async">
-      </span>
-    </li>
-  `).join('');
+/* ---------- scroll progress for sticky scenes ---------- */
+function watchScenes() {
+  const scenes = [...document.querySelectorAll('[data-scene]')];
+  if (!scenes.length) return;
+
+  function update() {
+    const vh = window.innerHeight;
+    for (const s of scenes) {
+      const span = s.offsetHeight - vh;
+      if (span <= 0) { s.style.setProperty('--p', '1'); continue; }
+      const p = -s.getBoundingClientRect().top / span;
+      s.style.setProperty('--p', Math.min(1, Math.max(0, p)).toFixed(4));
+    }
+  }
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
 }
 
 /* ---------- reveals ---------- */
@@ -93,7 +100,7 @@ if (product.colors.length) {
   document.getElementById('colors').hidden = false;
   buildGrid('color-grid', 'color-count', product.colors, 'finish', 'finishes');
 }
-buildGallery();
+watchScenes();
 watchReveals();
 watchStageVisibility();
 
