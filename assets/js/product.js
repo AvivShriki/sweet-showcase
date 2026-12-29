@@ -26,6 +26,7 @@ export const product = {
   /** The hero film and the still shown before it loads. */
   hero: {
     video: 'assets/video/hero.mp4',
+    videoSmall: 'assets/video/hero-540.mp4',
     poster: 'assets/img/hero-poster.webp'
   },
 

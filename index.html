@@ -25,11 +25,11 @@
 <div id="stage" aria-hidden="true">
   <!-- Scrubbed by scroll rather than played, so the whole clip has to be
        buffered: seeking into an unbuffered range shows nothing. -->
+  <!-- src is chosen in script: scrubbing means decoding a new frame on every
+       scroll step, and a phone cannot do that at 720p. -->
   <video id="hero-video" poster="assets/img/hero-poster.webp"
          muted playsinline preload="auto"
-         disablepictureinpicture disableremoteplayback>
-    <source src="assets/video/hero.mp4" type="video/mp4">
-  </video>
+         disablepictureinpicture disableremoteplayback></video>
   <!-- These two also hide the generator's badges, which are burned into the
        top-left and bottom-right of the footage. -->
   <span class="scrim scrim-top"></span>

@@ -91,11 +91,11 @@ function watchHero() {
 
   function paint() {
     raf = 0;
-    // Easing the playhead towards the scroll position, rather than pinning it
-    // to it, is what separates a film being wound through from a filmstrip
-    // being dragged. The wheel arrives in steps; this glides between them.
-    shown += (target - shown) * 0.12;
-    if (Math.abs(target - shown) < 0.0005) shown = target;
+    // Enough easing to bridge the gaps between scroll steps, not enough to
+    // trail behind the finger. At 0.12 the film lagged far enough to read as
+    // crawling after the page had already stopped moving.
+    shown += (target - shown) * 0.3;
+    if (Math.abs(target - shown) < 0.0015) shown = target;
 
     stage.style.setProperty('--hero-p', shown.toFixed(4));
     if (video && video.readyState >= 1 && video.duration) {
@@ -132,6 +132,11 @@ function watchHero() {
 function startHero() {
   if (!video) { stage.classList.add('is-ready'); return; }
   video.muted = true;
+
+  // Every scroll step decodes a fresh frame, so the phone gets the smaller
+  // file: less to download and, far more importantly, less to decode.
+  const small = window.matchMedia('(max-width: 820px)').matches;
+  video.src = (small && product.hero.videoSmall) || product.hero.video;
 
   const reveal = () => stage.classList.add('is-ready');
   video.addEventListener('loadeddata', reveal, { once: true });
