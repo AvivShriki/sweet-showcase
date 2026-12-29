@@ -23,8 +23,10 @@
 <a class="skip-link" href="#identity">Skip to product details</a>
 
 <div id="stage" aria-hidden="true">
+  <!-- Scrubbed by scroll rather than played, so the whole clip has to be
+       buffered: seeking into an unbuffered range shows nothing. -->
   <video id="hero-video" poster="assets/img/hero-poster.webp"
-         muted loop playsinline preload="metadata"
+         muted playsinline preload="auto"
          disablepictureinpicture disableremoteplayback>
     <source src="assets/video/hero.mp4" type="video/mp4">
   </video>

@@ -73,50 +73,79 @@ function watchReveals() {
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 }
 
-/* ---------- the hero film ---------- */
+/* ---------- the hero film, driven by the scroll ---------- */
+function heroProgress() {
+  const span = hero.offsetHeight - window.innerHeight;
+  if (span <= 0) return 0;
+  return Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / span));
+}
+
 function watchHero() {
   const masthead = document.querySelector('.masthead');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function progress() {
-    const span = hero.offsetHeight - window.innerHeight;
-    if (span <= 0) return 0;
-    const p = -hero.getBoundingClientRect().top / span;
-    return Math.min(1, Math.max(0, p));
+  let target = heroProgress();
+  let shown = target;
+  let inView = true;
+  let raf = 0;
+
+  function paint() {
+    raf = 0;
+    // Easing the playhead towards the scroll position, rather than pinning it
+    // to it, is what separates a film being wound through from a filmstrip
+    // being dragged. The wheel arrives in steps; this glides between them.
+    shown += (target - shown) * 0.12;
+    if (Math.abs(target - shown) < 0.0005) shown = target;
+
+    stage.style.setProperty('--hero-p', shown.toFixed(4));
+    if (video && video.readyState >= 1 && video.duration) {
+      const t = shown * (video.duration - 0.05);
+      if (Math.abs(video.currentTime - t) > 0.01) video.currentTime = t;
+    }
+    if (shown !== target && inView) raf = requestAnimationFrame(paint);
   }
 
-  function update() {
-    stage.style.setProperty('--hero-p', progress().toFixed(4));
+  function schedule() {
+    target = heroProgress();
+    if (!raf && inView) raf = requestAnimationFrame(paint);
   }
-  addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', update);
-  update();
 
-  // Below the hero the film is both invisible and expensive, so it stops.
+  if (reduced) {
+    // No winding: one still frame, chosen a little way into the clip.
+    stage.style.setProperty('--hero-p', '0');
+    if (video) video.addEventListener('loadeddata', () => { video.currentTime = 0.4; }, { once: true });
+  } else {
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    schedule();
+  }
+
   const io = new IntersectionObserver(([entry]) => {
-    const past = !entry.isIntersecting;
-    stage.classList.toggle('is-passed', past);
-    masthead.classList.toggle('is-docked', past);
-    if (!video) return;
-    if (past) video.pause();
-    else video.play().catch(() => {});
+    inView = entry.isIntersecting;
+    stage.classList.toggle('is-passed', !inView);
+    masthead.classList.toggle('is-docked', !inView);
+    if (inView) schedule();
   }, { threshold: 0 });
   io.observe(hero);
 }
 
 function startHero() {
   if (!video) { stage.classList.add('is-ready'); return; }
-  // Autoplay is only allowed muted, and some browsers ignore the attribute
-  // unless the property is set before play() is called.
   video.muted = true;
+
   const reveal = () => stage.classList.add('is-ready');
   video.addEventListener('loadeddata', reveal, { once: true });
   if (video.readyState >= 2) reveal();
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    video.removeAttribute('loop');
-    return;                       // the poster frame is enough
-  }
-  video.play().catch(reveal);     // blocked autoplay still shows the poster
+  // iOS will not paint a seeked frame from a video that has never played, so
+  // it is started and stopped once to wake the decoder. Muted, so silent.
+  const prime = () => {
+    const p = video.play();
+    if (p && p.then) p.then(() => video.pause()).catch(() => {});
+    else video.pause();
+  };
+  if (video.readyState >= 2) prime();
+  else video.addEventListener('loadeddata', prime, { once: true });
 }
 
 /* ---------- go ---------- */
